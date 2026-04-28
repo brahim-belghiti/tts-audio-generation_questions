@@ -1,3 +1,4 @@
+// AudioGenerator.tsx
 import type { TTSResponse, AudioFile, ProcessedQuestion } from '../types/Question';
 
 const TTS_API_URL = 'https://api.ttsmaker.com/v2/create-tts-order';
@@ -6,11 +7,13 @@ const RATE_LIMIT_DELAY = 1200; // 1.2 seconds between requests
 export class AudioGenerator {
   private apiKey: string;
   private voiceId: number;
+  private languageCode: string;
   private isPaused: boolean = false;
 
-  constructor(apiKey: string, voiceId: number) {
+  constructor(apiKey: string, voiceId: number, languageCode: string = 'fr') {
     this.apiKey = apiKey;
     this.voiceId = voiceId;
+    this.languageCode = languageCode;
   }
 
   async generateAudioFile(text: string, filename: string): Promise<string> {
@@ -79,7 +82,7 @@ export class AudioGenerator {
     text: string, 
     type: 'question' | 'explanation'
   ): Promise<void> {
-    const filename = `${questionId}_${type}_fr.mp3`;
+    const filename = `${questionId}_${type}_${this.languageCode}.mp3`;
     
     // Generate audio
     const downloadUrl = await this.generateAudioFile(text, filename);
@@ -116,7 +119,7 @@ export class AudioGenerator {
         onFileComplete({
           questionId: question.id,
           type: 'question',
-          filename: `${question.id}_question_fr.mp3`,
+          filename: `${question.id}_question_${this.languageCode}.mp3`,
           status: 'completed'
         });
         
@@ -141,7 +144,7 @@ export class AudioGenerator {
         onFileComplete({
           questionId: question.id,
           type: 'explanation',
-          filename: `${question.id}_explanation_fr.mp3`,
+          filename: `${question.id}_explanation_${this.languageCode}.mp3`,
           status: 'completed'
         });
         
@@ -167,9 +170,9 @@ export class AudioGenerator {
   }
 }
 
-export const testVoices = async (apiKey: string): Promise<any[]> => {
+export const testVoices = async (apiKey: string, languageCode: string = 'fr'): Promise<any[]> => {
   const response = await fetch(
-    `https://api.ttsmaker.com/v2/get-voice-list?api_key=${apiKey}&language=fr`
+    `https://api.ttsmaker.com/v2/get-voice-list?api_key=${apiKey}&language=${languageCode}`
   );
 
   if (!response.ok) {

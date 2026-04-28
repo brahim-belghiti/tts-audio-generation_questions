@@ -1,3 +1,4 @@
+// src/utils/textFormatter.ts
 import type { QuestionRow, ProcessedQuestion } from '../types/Question';
 
 export const formatQuestionText = (row: QuestionRow): string => {

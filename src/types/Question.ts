@@ -1,3 +1,5 @@
+// src/types/Question.ts
+
 interface QuestionRow {
   Language: string;
   Category: string;

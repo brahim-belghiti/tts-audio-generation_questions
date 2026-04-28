@@ -1,69 +1,91 @@
-# React + TypeScript + Vite
+# TTS Audio Generator — PolyCode
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React/TypeScript tool built to automate the bulk generation of audio files for **PolyCode**, a French driving school LMS (Code de la Route) supporting content in 9 languages.
 
-Currently, two official plugins are available:
+Instead of manually submitting each question and explanation to a TTS tool one by one, this app automates the full pipeline: import a CSV, validate the data, format the text, call the TTSMaker API in sequence, and download every MP3 file automatically.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## Expanding the ESLint configuration
+## The problem it solves
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+PolyCode delivers driving exam content across 9 languages. Each question requires two audio files: one for the question itself, one for the explanation. Doing this manually for hundreds of questions per language was unsustainable.
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+This tool reduces that work to three steps: upload the CSV, enter your API key, click Start.
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Features
+
+- **CSV import** — paste in your question spreadsheet and preview the parsed data before generating anything
+- **4 question format scenarios** handled automatically:
+  - Regular question with options A–D
+  - Two-variant question (two sub-questions, each with their own options)
+  - Question with image/video (options only, no text)
+  - Mixed formats
+- **Smart text formatting** — injects TTS pause markers (`[[break=Xms]]`) between question text and options for natural-sounding narration
+- **Batch generation** with real-time progress bar and pause/resume control
+- **Rate limiting** — enforces 1.2 s between API calls to stay within TTSMaker limits
+- **Per-file error handling** — failed files are logged without stopping the rest of the batch
+- **Auto-download** — each MP3 is saved as `{id}_{type}_{lang}.mp3` (e.g. `Q042_question_fr.mp3`)
+- **Voice browser** — fetch and select from all available voices for a given language
+
+---
+
+## Tech stack
+
+- React 18 + TypeScript
+- Vite
+- Tailwind CSS
+- PapaParse (CSV parsing)
+- TTSMaker API v2
+
+---
+
+## Getting started
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+You need a [TTSMaker API key](https://ttsmaker.com) to generate audio.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## CSV format
+
+The input CSV must include the following columns:
+
+| Column | Description |
+|---|---|
+| `ID (Question)` | Unique question identifier |
+| `Language` | Language code |
+| `Category` | Question category |
+| `Question` | Main question text (optional if sub-questions present) |
+| `First sub-question` | First sub-question (two-variant questions) |
+| `Second sub-question` | Second sub-question (two-variant questions) |
+| `Option A` – `Option D` | Answer options |
+| `Correct Answers` | Correct option(s) |
+| `Explanation` | Answer explanation (required) |
+| `Have 2 variants` | `yes` / `no` |
+| `Question Image` | Image filename (optional) |
+| `Question Video` | Video filename (optional) |
+
+---
+
+## Output
+
+Each question generates two files:
+
 ```
+{ID}_question_{lang}.mp3
+{ID}_explanation_{lang}.mp3
+```
+
+Example: `Q042_question_fr.mp3`, `Q042_explanation_fr.mp3`
+
+---
+
+## Context
+
+This tool was built as a standalone internal utility to support **PolyCode**, a full-stack LMS built with Laravel covering the French driving license exam (Code de la Route) with multilingual support across 9 languages.

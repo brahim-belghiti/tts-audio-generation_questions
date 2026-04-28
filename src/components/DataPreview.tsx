@@ -1,3 +1,4 @@
+// DataPreview.tsx
 import React, { useState } from 'react';
 import { Eye, CheckCircle, XCircle, AlertTriangle, ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
